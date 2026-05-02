@@ -3,6 +3,7 @@ package org.example.employee.domain.model;
 
 import java.util.HashMap;
 import java.util.Map;
+import org.example.employee.domain.EmployeeService;
 
 /**
  * Base abstract class for all employee types in the system.
@@ -75,9 +76,10 @@ public abstract class Employee implements Comparable<Employee>{
     }
 
     /**
-     * Execute the role-specific skill of the employee (prints an example action).
+     * Execute the role-specific skill of the employee.
+     * @param service EmployeeService to access other employees' data.
      */
-    public abstract void executeSkill();
+    public abstract void executeSkill(EmployeeService service);
 
     @Override
     public int compareTo(Employee other) {

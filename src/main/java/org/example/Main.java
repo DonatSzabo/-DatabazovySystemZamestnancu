@@ -6,6 +6,9 @@ import org.example.employee.domain.EmployeeService;
 import org.example.employee.domain.exceptions.StorageException;
 import org.example.employee.presentation.EmployeeConsoleView;
 import org.example.employee.data.FileEmployeeStorage;
+import org.example.employee.data.SqlEmployeeStorage;
+import java.util.List;
+import org.example.employee.domain.model.Employee;
 
 import java.util.Scanner;
 
@@ -23,12 +26,15 @@ public class Main {
 
         Scanner scanner = new Scanner(System.in);
 
+        SqlEmployeeStorage sqlStorage = new SqlEmployeeStorage("jdbc:sqlite:database.db");
+
         System.out.println("Vitejte v Databazi zamestnancu!");
         try {
-            service.loadData();
-            System.out.println("V Data uspesne nactena ze souboru po startu.");
+            List<Employee> loaded = sqlStorage.loadAll();
+            repository.loadAll(loaded);
+            System.out.println("V Data uspesne nactena z SQL databaze po startu.");
         } catch (StorageException e) {
-            System.out.println("! Upozorneni: Nepodarilo se nacist data (" + e.getMessage() + "). Zaciname s cistou databazi.");
+            System.out.println("! Upozorneni: Nepodarilo se nacist data z SQL (" + e.getMessage() + "). Zaciname s cistou databazi.");
         }
 
         boolean running = true;
@@ -44,7 +50,7 @@ public class Main {
             System.out.println("h) Vypis poctu zamestnancu ve skupinach");
             System.out.println("i) Ulozeni zamestnance do souboru");
             System.out.println("j) Nacteni zamestnance ze souboru");
-            System.out.println("k) Ukoncit program a ulozit do souboru"); // Kijavítottam az "SQL" elírást
+            System.out.println("k) Ukoncit program a ulozit do SQL databaze");
             System.out.print("\nVyberte moznost (a-k): ");
 
             String choice = scanner.nextLine().trim().toLowerCase();
@@ -60,8 +66,13 @@ public class Main {
                 case "i" -> EmployeeConsoleView.saveToFile(service);
                 case "j" -> EmployeeConsoleView.loadFromFile(service);
                 case "k" -> {
-                    System.out.println("Ukladam data pred ukoncenim...");
-                    EmployeeConsoleView.saveToFile(service);
+                    System.out.println("Ukladam data do SQL pred ukoncenim...");
+                    try {
+                        sqlStorage.saveAll(repository.getAllEmployees());
+                        System.out.println("V Data uspesne ulozena do SQL databaze.");
+                    } catch (StorageException e) {
+                        System.out.println("X Chyba pri ukladani do SQL: " + e.getMessage());
+                    }
                     System.out.println("Ukoncovani programu. Na shledanou!");
                     running = false;
                 }

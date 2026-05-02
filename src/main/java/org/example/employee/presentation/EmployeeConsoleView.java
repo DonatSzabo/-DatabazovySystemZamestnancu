@@ -87,7 +87,16 @@ public class EmployeeConsoleView {
         if (emp.getCoworkers().isEmpty()) {
             System.out.println("   Zadne vazby.");
         } else {
-            emp.getCoworkers().forEach((coworkerId, level) -> System.out.println("   - ID Kolegy: " + coworkerId + " | Uroven: " + level));
+            int good = 0, avg = 0, bad = 0;
+            for (Map.Entry<Long, CollaborationLevel> entry : emp.getCoworkers().entrySet()) {
+                System.out.println("   - ID Kolegy: " + entry.getKey() + " | Uroven: " + entry.getValue());
+                switch (entry.getValue()) {
+                    case GOOD -> good++;
+                    case AVERAGE -> avg++;
+                    case BAD -> bad++;
+                }
+            }
+            System.out.println("   [Statistika vazeb] Dobra: " + good + ", Prumerna: " + avg + ", Spatna: " + bad);
         }
         System.out.println("=========================================");
     }
@@ -216,7 +225,7 @@ public class EmployeeConsoleView {
         try {
             Employee employee = service.getEmployeeById(empId);
             System.out.println("V Spoustim dovednost pro zamestnance: " + employee.getFirstName() + " " + employee.getLastName());
-            employee.executeSkill();
+            employee.executeSkill(service);
         } catch (BusinessException e) {
             System.out.println("X CHYBA: " + e.getMessage());
         }
